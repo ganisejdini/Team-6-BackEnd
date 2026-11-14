@@ -1,0 +1,24 @@
+{
+  "name": "pinstory-backend",
+  "version": "1.0.0",
+  "description": "PinStory REST API (Node.js / Express) - Μηχανική Λογισμικού ΙΙ, Team 6",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "multer": "^2.0.2",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  }
+}
