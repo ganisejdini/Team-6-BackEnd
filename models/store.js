@@ -1,20 +1,30 @@
 import { randomUUID } from 'node:crypto';
 
-/** Create a fictional demo profile. Only public fields are exposed to other users. */
-function profile(id, name, surname, following, profileType = 'public') {
+/** Initialize a profile without credentials. */
+export function newProfile({ id = randomUUID(), name, surname, email }) {
   return {
     id,
     name,
     surname,
-    email: id + '@pinstory.example',
-    following,
-    profileType,
-    dateOfBirth: '2002-01-15',
-    nationality: 'Greek',
+    email,
+    following: [],
+    profileType: 'public',
+    dateOfBirth: '',
+    nationality: '',
     gender: '',
     photo: '',
     requests: [],
     notifications: [],
+  };
+}
+
+function profile(id, name, surname, following, profileType = 'public') {
+  return {
+    ...newProfile({ id, name, surname, email: id + '@pinstory.example' }),
+    following,
+    profileType,
+    dateOfBirth: '2002-01-15',
+    nationality: 'Greek',
   };
 }
 

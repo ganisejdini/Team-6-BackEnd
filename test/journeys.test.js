@@ -99,4 +99,48 @@ test('demo journeys exercise every documented API operation over HTTP', async (t
   await call('DELETE', path, 204);
   await call('DELETE', '/sessions/current', 204);
   await call('GET', '/me', 401);
+
+  const account = {
+    name: 'Demo',
+    surname: 'Tester',
+    email: 'Tester@example.com',
+    password: 'A unique password',
+  };
+  await call('POST', '/accounts', 400, { ...account, password: 'short' });
+  const registered = await call('POST', '/accounts', 201, account);
+  token = registered.token;
+  assert.equal(registered.user.email, 'tester@example.com');
+  assert.equal((await call('GET', '/me', 200)).id, registered.user.id);
+  const attempts = await Promise.all(
+    [account, account].map((input) =>
+      fetch(base + '/accounts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...input, email: 'duplicate@example.com' }),
+      }),
+    ),
+  );
+  assert.deepEqual(attempts.map((result) => result.status).sort(), [201, 409]);
+  await call('POST', '/accounts', 409, {
+    ...account,
+    email: 'TESTER@example.com',
+  });
+  await call('DELETE', '/sessions/current', 204);
+  await call('POST', '/sessions', 401, {
+    email: account.email,
+    password: 'PinStoryDemo1!',
+  });
+  const signedIn = await call('POST', '/sessions', 201, account);
+  assert.equal(signedIn.user.id, registered.user.id);
+  token = signedIn.token;
+  await call('DELETE', '/experiences/coffee', 403);
+  const owned = await call('POST', '/experiences', 201, {
+    date: '2026-03-20',
+    location: 'Tester’s pin',
+  });
+  await call('DELETE', '/experiences/' + owned.id, 204);
+  assert.deepEqual(
+    await call('GET', '/experiences?experienceID=' + owned.id, 200),
+    [],
+  );
 });

@@ -19,6 +19,8 @@ Sign in using `POST /api/sessions` with JSON fields `email` and `password`. The 
 
 Katie and Maria follow each other. Katie can add Maria to her café experience. Sign in as Maria to contribute a picture. Alex has a private profile and does not follow Katie back. These accounts and shared credentials are for local classroom demonstrations.
 
+Register with `POST /api/accounts` using `name`, `surname`, `email` and a password of 8-128 characters. Registration returns a session token and creates an in-memory account.
+
 ## Data and tests
 
 Experiences, comments, ratings, pictures, profiles, follows, notifications and reports live in memory. Restarting the process restores the seed data. Photos accept JPG and PNG files up to 2 MB. Successful mutations use the account in the session to enforce ownership.

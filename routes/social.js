@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { randomUUID } from 'node:crypto';
 import { users, reports, directoryEntry } from '../models/store.js';
-import { check, field, jsonImage, send } from '../utils/http.js';
+import { check, emailAddress, field, jsonImage, send } from '../utils/http.js';
 
 const router = Router();
 /** Resolve a user ID or return a consistent 404. */
@@ -39,15 +39,11 @@ router.put('/users/:userID', (req, res) => {
   self(req);
   const input = req.body ?? {},
     changes = {};
-  for (const key of ['name', 'surname', 'nationality', 'gender', 'email']) {
+  for (const key of ['name', 'surname', 'nationality', 'gender']) {
     if (key in input) changes[key] = field(input[key], key);
   }
-  if ('email' in changes) {
-    check(
-      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(changes.email),
-      400,
-      'Enter a valid email',
-    );
+  if ('email' in input) {
+    changes.email = emailAddress(input.email);
     check(
       !users.some((u) => u.id !== req.user.id && u.email === changes.email),
       409,

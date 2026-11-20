@@ -17,6 +17,12 @@ export function field(value, label, max = 200) {
   );
   return value.trim();
 }
+/** Use the same email identity for registration, sign-in and profile edits. */
+export function emailAddress(value) {
+  const email = field(value, 'Email', 254).toLowerCase();
+  check(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), 400, 'Enter a valid email');
+  return email;
+}
 /** Check file signatures before serving uploaded bytes to other users. */
 export function imageData(buffer) {
   check(
