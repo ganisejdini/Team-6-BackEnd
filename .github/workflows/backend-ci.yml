@@ -1,0 +1,44 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Run AVA Tests & Enforce 80% Line Coverage
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit & integration tests with 80% line coverage threshold
+        run: npm run test:coverage
+
+  # ─────────────────────────────────────────────────────────────
+  # Backend 2: Add Render deployment job below once Render service
+  # is configured (with Auto-Deploy disabled on Render) and the
+  # RENDER_DEPLOY_HOOK_URL secret is added to GitHub repository secrets.
+  #
+  # deploy:
+  #   name: Deploy Backend to Render
+  #   needs: test
+  #   if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: Trigger Render Deploy Hook
+  #       run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+  # ─────────────────────────────────────────────────────────────

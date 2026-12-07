@@ -6,7 +6,25 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
     "dev": "node --watch --env-file-if-exists=.env server.js",
-    "test": "node --test"
+    "test": "ava",
+    "test:journeys": "node --test test/journeys.test.js",
+    "test:coverage": "c8 --check-coverage --lines 80 ava"
+  },
+  "ava": {
+    "files": [
+      "tests/**/*.test.js"
+    ]
+  },
+  "c8": {
+    "reporter": [
+      "text",
+      "html"
+    ],
+    "exclude": [
+      "test/**",
+      "tests/**",
+      "coverage/**"
+    ]
   },
   "engines": {
     "node": ">=22.12"
@@ -15,5 +33,10 @@
     "cors": "^2.8.6",
     "express": "^5.3.0",
     "multer": "^2.5.0"
+  },
+  "devDependencies": {
+    "ava": "^8.6.0",
+    "c8": "^12.0.0",
+    "supertest": "^7.3.2"
   }
 }
