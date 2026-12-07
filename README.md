@@ -26,7 +26,13 @@ Register with `POST /api/accounts` using `name`, `surname`, `email` and a passwo
 Experiences, comments, ratings, pictures, profiles, follows, notifications and reports live in memory. Restarting the process restores the seed data. Photos accept JPG and PNG files up to 2 MB. Successful mutations use the account in the session to enforce ownership.
 
 ```sh
-npm test
+npm run test:coverage
 ```
 
-The test starts an isolated HTTP server, exercises every documented operation and covers authentication, ownership, private experiences, mutual followers and image validation.
+The command runs the unit and integration tests and checks that overall line coverage is at least 80%.
+
+## Deploy to Render
+
+Use a Node web service linked to this repository's `main` branch. Set the build command to `npm ci`, the start command to `npm start`, and the health check path to `/docs/swagger.json`. Set Auto-Deploy to Off and store the deploy hook URL in the GitHub Actions repository secret `RENDER_DEPLOY_HOOK_URL`. The backend workflow triggers a deploy of the tested commit after a successful run on a push to `main`.
+
+Set `FRONTEND_ORIGIN` to the exact browser origins that need API access, separated by commas. Include `http://localhost:5173` if the frontend CI serves its E2E build there, and add the public frontend origin when it is available. The frontend's API base URL is the Render backend URL with `/api` appended.

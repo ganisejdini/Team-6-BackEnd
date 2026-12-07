@@ -7,9 +7,16 @@ on:
     branches: [main, develop]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
-    name: Run AVA Tests & Enforce 80% Line Coverage
+    name: Run Backend Tests & Enforce 80% Line Coverage
     runs-on: ubuntu-latest
 
     steps:
@@ -28,17 +35,20 @@ jobs:
       - name: Run unit & integration tests with 80% line coverage threshold
         run: npm run test:coverage
 
-  # ─────────────────────────────────────────────────────────────
-  # Backend 2: Add Render deployment job below once Render service
-  # is configured (with Auto-Deploy disabled on Render) and the
-  # RENDER_DEPLOY_HOOK_URL secret is added to GitHub repository secrets.
-  #
-  # deploy:
-  #   name: Deploy Backend to Render
-  #   needs: test
-  #   if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - name: Trigger Render Deploy Hook
-  #       run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
-  # ─────────────────────────────────────────────────────────────
+  deploy:
+    name: Deploy Backend to Render
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger Render deploy for the tested commit
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo '::error::Set the RENDER_DEPLOY_HOOK_URL repository secret.'
+            exit 1
+          fi
+          curl --fail --silent --show-error --max-time 60 --output /dev/null \
+            --get --data-urlencode "ref=$GITHUB_SHA" "$RENDER_DEPLOY_HOOK_URL"
