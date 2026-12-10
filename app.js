@@ -5,9 +5,11 @@ import { routes } from './routes/index.js';
 
 export const app = express();
 app.disable('x-powered-by');
-app.use(
-  cors({ origin: process.env.FRONTEND_ORIGIN || 'http://localhost:5173' }),
-);
+const frontendOrigins = (process.env.FRONTEND_ORIGIN || 'http://localhost:5173')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+app.use(cors({ origin: frontendOrigins }));
 app.use(express.json({ limit: '3mb' }));
 app.use(
   '/media',
